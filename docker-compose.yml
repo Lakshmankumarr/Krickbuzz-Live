@@ -1,0 +1,37 @@
+# Demonstrates G1: Scaling WebSocket hub across 2 backend instances using Redis pub/sub
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api-1:
+    build: .
+    environment:
+      - DATABASE_PATH=/data/krikbuzz.db
+      - REDIS_URL=redis://redis:6379/0
+      - SIM_ENABLED=true
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-prod}
+    volumes:
+      - shared-data:/data
+    ports:
+      - "8001:8000"
+    depends_on:
+      - redis
+
+  api-2:
+    build: .
+    environment:
+      - DATABASE_PATH=/data/krikbuzz.db
+      - REDIS_URL=redis://redis:6379/0
+      - SIM_ENABLED=false
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-prod}
+    volumes:
+      - shared-data:/data
+    ports:
+      - "8002:8000"
+    depends_on:
+      - redis
+
+volumes:
+  shared-data:
